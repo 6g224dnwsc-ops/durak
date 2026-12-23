@@ -40,7 +40,6 @@
     color: #fff;
   }
 
-  /* Текстура сукна */
   body::before {
     content: "";
     position: fixed;
@@ -64,15 +63,16 @@
     align-items: center;
     justify-content: center;
     padding: calc(16px + var(--safe-top)) 18px calc(16px + var(--safe-bot));
+    overflow-y: auto;
   }
 
   .lobby-card {
-    background: rgba(10, 32, 25, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(10, 32, 25, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 24px;
-    padding: 24px 20px;
+    padding: 22px 20px;
     width: 100%;
     max-width: 400px;
     text-align: center;
@@ -92,8 +92,89 @@
   .subtitle {
     font-size: 13px;
     color: #a8d5c5;
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     line-height: 1.4;
+  }
+
+  /* Блок настроек / фильтров игры */
+  .settings-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .settings-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #82e0aa;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .deck-segmented {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .deck-opt {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 8px 6px;
+    color: #d5f5e3;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .deck-opt.active {
+    background: linear-gradient(180deg, #f8c471 0%, #e67e22 100%);
+    color: #1c1102;
+    border-color: #fdebd0;
+    box-shadow: 0 4px 12px rgba(230, 126, 34, 0.35);
+  }
+
+  .checks-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .check-pill {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .check-pill input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2ecc71;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .mode-hint {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #a8d5c5;
+    text-align: center;
   }
 
   .btn {
@@ -103,8 +184,8 @@
     gap: 8px;
     border: none;
     border-radius: 14px;
-    padding: 14px 20px;
-    font-size: 16px;
+    padding: 13px 20px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.12s ease, filter 0.15s ease;
@@ -116,9 +197,9 @@
     width: 100%;
     background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
     color: #062412;
-    font-size: 17px;
-    padding: 16px;
-    margin-bottom: 14px;
+    font-size: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
     box-shadow: 0 6px 20px rgba(46, 204, 113, 0.35);
   }
 
@@ -140,7 +221,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 12px 0 16px;
+    margin: 10px 0 12px;
     color: #7ea899;
     font-size: 11px;
     font-weight: 700;
@@ -167,7 +248,7 @@
     font-family: ui-monospace, SFMono-Regular, monospace;
   }
 
-  /* ================= ИГРОВОЙ ЭКРАН (ДУРАК ОНЛАЙН СТИЛЬ) ================= */
+  /* ================= ИГРОВОЙ ЭКРАН ================= */
   #game-screen {
     position: relative;
     z-index: 1;
@@ -180,7 +261,6 @@
     padding-bottom: var(--safe-bot);
   }
 
-  /* Верхняя панель профиля соперника */
   .top-hud {
     display: flex;
     align-items: center;
@@ -220,6 +300,22 @@
   .pill-name { font-size: 12px; font-weight: 700; color: #fff; }
   .pill-sub { font-size: 10px; color: #a3d9c7; }
 
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-badge {
+    background: rgba(243, 156, 18, 0.18);
+    border: 1px solid rgba(243, 156, 18, 0.38);
+    color: #fdebd0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
   .hud-btn {
     background: rgba(0,0,0,0.38);
     border: 1px solid rgba(255,255,255,0.15);
@@ -249,7 +345,7 @@
     border: 1.5px solid #f5f6fa;
     box-shadow: 0 3px 8px rgba(0,0,0,0.45);
     position: absolute;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), left 0.35s ease;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), left 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .opp-card::after {
     content: "";
@@ -260,7 +356,7 @@
     background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.08) 4px, rgba(255,255,255,0.08) 8px);
   }
 
-  /* Центральная зона: Колода слева, Стол с рамочками по центру, Бито справа */
+  /* Центральная зона */
   #arena {
     flex: 1;
     display: flex;
@@ -270,7 +366,6 @@
     position: relative;
   }
 
-  /* Колода и козырь */
   #deck-area {
     width: 78px;
     height: 110px;
@@ -329,43 +424,49 @@
     font-size: 26px;
   }
 
-  /* Сетка из 6 рамочек на столе (слоты для карт) */
+  /* Стол с адаптивной сеткой слотов */
   #table-grid {
     flex: 1;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 10px 8px;
-    max-width: 250px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 10px 10px;
+    max-width: 260px;
+    min-height: 210px;
     margin: 0 auto;
     padding: 6px;
-    justify-items: center;
-    align-items: center;
+    transition: all 0.3s ease;
   }
 
   .table-slot {
     width: calc(var(--card-w) + 6px);
     height: calc(var(--card-h) + 14px);
     border-radius: 10px;
-    border: 1.5px dashed rgba(255, 255, 255, 0.22);
+    border: 1.5px dashed rgba(255, 255, 255, 0.25);
     background: rgba(0, 0, 0, 0.14);
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
   }
 
-  /* Подсветка слота при перетаскивании карты */
+  .table-slot.has-card {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .table-slot.next-slot {
+    border: 1.5px dashed rgba(255, 255, 255, 0.32);
+    background: rgba(0, 0, 0, 0.16);
+  }
+
   .table-slot.highlight-target {
-    border: 2px solid #2ecc71;
-    background: rgba(46, 204, 113, 0.22);
-    box-shadow: 0 0 16px rgba(46, 204, 113, 0.45);
-    transform: scale(1.04);
-  }
-
-  .table-slot.highlight-invalid {
-    border-color: rgba(231, 76, 60, 0.5);
+    border: 2px solid #2ecc71 !important;
+    background: rgba(46, 204, 113, 0.22) !important;
+    box-shadow: 0 0 18px rgba(46, 204, 113, 0.45);
+    transform: scale(1.05);
   }
 
   .slot-atk {
@@ -391,20 +492,21 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    opacity: 0.85;
+    opacity: 0.9;
   }
   .discard-pile {
     width: 42px;
     height: 60px;
     border-radius: 6px;
-    border: 1px dashed rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.2);
+    border: 1px dashed rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.22);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 11px;
     font-weight: 700;
     color: #a3d9c7;
+    text-align: center;
   }
 
   /* Дизайн игральной карты */
@@ -423,6 +525,7 @@
     padding: 4px 5px;
     font-weight: 800;
     touch-action: none;
+    will-change: transform;
   }
   .card.red { color: #d63031; }
   .card .c-corner {
@@ -448,27 +551,28 @@
     transform: rotate(180deg);
   }
 
-  /* Анимация появления карты на столе */
+  /* Плавная анимация укладки карты на стол */
   @keyframes cardSlam {
-    0% { transform: scale(1.25) translateY(-15px); opacity: 0.6; }
+    0% { transform: scale(1.16) translateY(-10px); opacity: 0.7; }
     100% { transform: scale(1) translateY(0); opacity: 1; }
   }
   .anim-slam {
-    animation: cardSlam 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    animation: cardSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  /* Летящая карта (при доборе из колоды или ходе бота) */
+  /* Летящие карты */
   .flying-card {
     position: fixed;
     z-index: 999;
     pointer-events: none;
-    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.3s ease;
+    will-change: left, top, transform, opacity;
+    transition: left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.36s ease;
   }
 
-  /* Нижняя панель: статус + кнопка действия + веер игрока */
+  /* Нижняя панель */
   .bottom-zone {
     display: flex;
     flex-direction: column;
@@ -510,7 +614,7 @@
     letter-spacing: 0.5px;
     box-shadow: 0 4px 15px rgba(230, 126, 34, 0.5);
     cursor: pointer;
-    transition: transform 0.1s;
+    transition: transform 0.12s;
   }
   #btn-main-action:active { transform: scale(0.93); }
   #btn-main-action.take-style {
@@ -518,7 +622,7 @@
     box-shadow: 0 4px 15px rgba(231, 76, 60, 0.5);
   }
 
-  /* Веер игрока снизу */
+  /* Веер игрока */
   #player-hand {
     width: 100%;
     height: 122px;
@@ -533,14 +637,15 @@
     position: absolute;
     bottom: 6px;
     transform-origin: 50% 140%;
-    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                bottom 0.2s ease,
-                transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: left, bottom, transform;
+    transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: grab;
   }
 
   .hand-card-wrap.playable .card {
-    box-shadow: 0 4px 14px rgba(46, 204, 113, 0.45), 0 0 0 1.5px rgba(46, 204, 113, 0.7);
+    box-shadow: 0 4px 14px rgba(46, 204, 113, 0.45), 0 0 0 1.5px rgba(46, 204, 113, 0.75);
   }
 
   .hand-card-wrap.dragging {
@@ -553,7 +658,6 @@
     box-shadow: 0 16px 32px rgba(0,0,0,0.65);
   }
 
-  /* Модальное окно конца игры */
   #modal-end {
     position: fixed;
     inset: 0;
@@ -570,21 +674,42 @@
 </head>
 <body>
 
-<!-- ЭКРАН ВЫБОРА РЕЖИМА -->
+<!-- ЛОББИ -->
 <div id="lobby">
   <div class="lobby-card">
-    <div style="font-size:42px; margin-bottom:4px;">🃏</div>
+    <div style="font-size:40px; margin-bottom:2px;">🃏</div>
     <h1 class="logo-title">ДУРАК ОНЛАЙН</h1>
-    <p class="subtitle">Подкидной дурак • Плавное управление жестами и игра против ИИ или друга по P2P</p>
+    <p class="subtitle">Настройте правила и играйте против ИИ или друга по P2P</p>
 
     <div id="step-role">
+      <div class="settings-box">
+        <span class="settings-label">Количество карт в колоде</span>
+        <div class="deck-segmented">
+          <button type="button" class="deck-opt" data-size="24" onclick="setDeckSize(24)">24</button>
+          <button type="button" class="deck-opt active" data-size="36" onclick="setDeckSize(36)">36</button>
+          <button type="button" class="deck-opt" data-size="52" onclick="setDeckSize(52)">52</button>
+        </div>
+
+        <span class="settings-label">Режим игры (фильтры)</span>
+        <div class="checks-row">
+          <label class="check-pill">
+            <input type="checkbox" id="chk-podkidnoy" checked onchange="updateModeHint()">
+            Подкидной
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="chk-perevodnoy" onchange="updateModeHint()">
+            Переводной
+          </label>
+        </div>
+        <div class="mode-hint" id="mode-hint">Режим: Подкидной дурак (36 карт)</div>
+      </div>
+
       <button class="btn btn-play-ai" onclick="startVsAI()">🤖 Играть против ИИ</button>
       <div class="divider">ИГРА НА ДВОИХ БЕЗ СЕРВЕРА</div>
       <button class="btn btn-gold" onclick="initHost()">Создать стол (Игрок 1)</button>
       <button class="btn btn-dark" onclick="initGuest()">Войти за стол (Игрок 2)</button>
     </div>
 
-    <!-- Панель Хоста -->
     <div id="host-panel" class="hidden">
       <p class="subtitle" style="margin-bottom:6px;">1. Отправьте код приглашения другу:</p>
       <textarea id="host-offer" readonly onclick="this.select()"></textarea>
@@ -595,7 +720,6 @@
       <button class="btn btn-dark" onclick="backToMenu()">Назад</button>
     </div>
 
-    <!-- Панель Гостя -->
     <div id="guest-panel" class="hidden">
       <p class="subtitle" style="margin-bottom:6px;">1. Вставьте код от создателя стола:</p>
       <textarea id="guest-offer-in" placeholder="Вставьте код приглашения сюда..."></textarea>
@@ -613,24 +737,23 @@
 
 <!-- ИГРОВОЙ ЭКРАН -->
 <div id="game-screen" class="hidden">
-  <!-- Верхняя панель -->
   <div class="top-hud">
     <div class="player-pill">
       <div class="avatar" id="opp-avatar">🤖</div>
       <div class="pill-info">
-        <span class="pill-name" id="opp-name">Бот Андрей</span>
+        <span class="pill-name" id="opp-name">ИИ Соперник</span>
         <span class="pill-sub" id="opp-cards-label">6 карт</span>
       </div>
     </div>
-    <button class="hud-btn" onclick="backToMenu()">✕ Выйти</button>
+    <div class="hud-right">
+      <span class="mode-badge" id="hud-mode-badge">Подкидной • 36</span>
+      <button class="hud-btn" onclick="backToMenu()">✕</button>
+    </div>
   </div>
 
-  <!-- Рука соперника -->
   <div id="opponent-hand"></div>
 
-  <!-- Игровой стол -->
   <div id="arena">
-    <!-- Колода слева -->
     <div id="deck-area">
       <div class="deck-stack" id="deck-visual">
         <div id="trump-slot" class="trump-card-wrap"></div>
@@ -639,16 +762,13 @@
       <div id="empty-trump" class="empty-trump-badge hidden">♠</div>
     </div>
 
-    <!-- 6 рамочек-слотов на столе -->
     <div id="table-grid"></div>
 
-    <!-- Бито справа -->
     <div id="discard-area">
       <div class="discard-pile" id="discard-box">Бито<br>0</div>
     </div>
   </div>
 
-  <!-- Нижняя панель -->
   <div class="bottom-zone">
     <div class="action-row">
       <div id="status-pill">Ваш ход</div>
@@ -658,7 +778,7 @@
   </div>
 </div>
 
-<!-- Конец партии -->
+<!-- ФИНАЛ -->
 <div id="modal-end" class="hidden">
   <div class="lobby-card">
     <div id="end-emoji" style="font-size:48px; margin-bottom:8px;">🏆</div>
@@ -671,20 +791,54 @@
 
 <script>
 const SUITS = ['♠', '♣', '♥', '♦'];
-const RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const RANKS_24 = ['9', '10', 'J', 'Q', 'K', 'A'];
+const RANKS_36 = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const RANKS_52 = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const RED_SUITS = ['♥', '♦'];
+
+let settings = {
+  deckSize: 36,
+  podkidnoy: true,
+  perevodnoy: false
+};
 
 let pc = null, dc = null;
 let isHost = false;
 let vsAI = false;
 let aiTimer = null;
+let autoPassTimer = null;
 let state = null;
 let prevTableLen = 0;
 let prevDefCount = 0;
 
+// --- Настройки в лобби ---
+function setDeckSize(size) {
+  settings.deckSize = size;
+  document.querySelectorAll('.deck-opt').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.size) === size);
+  });
+  updateModeHint();
+}
+
+function getRulesLabel(cfg) {
+  const parts = [];
+  if (cfg.podkidnoy) parts.push('Подкидной');
+  if (cfg.perevodnoy) parts.push('Переводной');
+  if (parts.length === 0) return 'Обычный дурак';
+  return parts.join(' + ');
+}
+
+function updateModeHint() {
+  settings.podkidnoy = document.getElementById('chk-podkidnoy').checked;
+  settings.perevodnoy = document.getElementById('chk-perevodnoy').checked;
+  document.getElementById('mode-hint').textContent =
+    `Режим: ${getRulesLabel(settings)} (${settings.deckSize} карт)`;
+}
+
 // --- Навигация ---
 function backToMenu() {
   clearTimeout(aiTimer);
+  clearTimeout(autoPassTimer);
   if (dc) { try { dc.close(); } catch(e){} dc = null; }
   if (pc) { try { pc.close(); } catch(e){} pc = null; }
   vsAI = false;
@@ -701,6 +855,7 @@ function backToMenu() {
 function startVsAI() {
   isHost = true;
   vsAI = true;
+  updateModeHint();
   document.getElementById('opp-avatar').textContent = '🤖';
   document.getElementById('opp-name').textContent = 'ИИ Соперник';
   document.getElementById('lobby').classList.add('hidden');
@@ -739,13 +894,28 @@ function setupDC(channel) {
       render();
     } else if (msg.type === 'MOVE' && isHost) {
       handleMove(1, msg.move);
+    } else if (msg.type === 'ANIM' && !isHost) {
+      if (msg.kind === 'TAKE') {
+        animateTableToHand(msg.cards, msg.player === 1);
+      } else if (msg.kind === 'DISCARD') {
+        animateTableToDiscard(msg.cards);
+      } else if (msg.kind === 'PLAY') {
+        animateOppPlay(msg.card, msg.slotIdx, msg.isDefend);
+      }
     }
   };
+}
+
+function sendAnim(payload) {
+  if (!vsAI && dc && dc.readyState === 'open') {
+    dc.send(JSON.stringify({ type: 'ANIM', ...payload }));
+  }
 }
 
 async function initHost() {
   isHost = true;
   vsAI = false;
+  updateModeHint();
   document.getElementById('step-role').classList.add('hidden');
   document.getElementById('host-panel').classList.remove('hidden');
   createPC();
@@ -788,12 +958,13 @@ function copyText(id) {
   navigator.clipboard?.writeText(el.value);
 }
 
-// --- Логика игры ---
-function buildDeck() {
+// --- Логика игры и правила Дурака ---
+function buildDeck(size) {
+  const ranks = size === 24 ? RANKS_24 : size === 52 ? RANKS_52 : RANKS_36;
   const deck = [];
   for (let s of SUITS) {
-    for (let i = 0; i < RANKS.length; i++) {
-      deck.push({ suit: s, rank: RANKS[i], val: i, id: s + RANKS[i] });
+    for (let i = 0; i < ranks.length; i++) {
+      deck.push({ suit: s, rank: ranks[i], val: i, id: s + ranks[i] });
     }
   }
   for (let i = deck.length - 1; i > 0; i--) {
@@ -815,7 +986,8 @@ function sortHand(hand, trump) {
 
 function hostStartGame() {
   clearTimeout(aiTimer);
-  const deck = buildDeck();
+  clearTimeout(autoPassTimer);
+  const deck = buildDeck(settings.deckSize);
   const trumpCard = deck[0];
   const hands = [[], []];
   for (let i = 0; i < 6; i++) {
@@ -825,8 +997,9 @@ function hostStartGame() {
   sortHand(hands[0], trumpCard.suit);
   sortHand(hands[1], trumpCard.suit);
 
+  // По правилам: первый ходит тот, у кого самый младший козырь
   let attacker = 0;
-  let minTrump = 99;
+  let minTrump = 999;
   [0, 1].forEach(p => {
     hands[p].forEach(c => {
       if (c.suit === trumpCard.suit && c.val < minTrump) {
@@ -843,13 +1016,19 @@ function hostStartGame() {
     table: [],
     attacker,
     discard: 0,
+    roundCount: 0, // Первый отбой — максимум 5 карт по классическим правилам
+    rules: { ...settings },
     winner: null
   };
   prevTableLen = 0;
   prevDefCount = 0;
   syncState();
-  // Анимация начальной раздачи
   animateDealBatch([6, 6]);
+}
+
+function getMaxAttackCards() {
+  // Классическое правило: в первом отбое не более 5 карт, далее не более 6
+  return state.roundCount === 0 ? 5 : 6;
 }
 
 function syncState() {
@@ -881,77 +1060,168 @@ function tableRanks() {
   return set;
 }
 
+function canTransferCard(card) {
+  if (!state.rules.perevodnoy) return false;
+  if (state.table.length === 0) return false;
+  // Переводить можно, только если ни одна карта на столе ещё не побита
+  if (state.table.some(p => p.defend)) return false;
+  // Все карты на столе должны быть того же достоинства, что и переводимая
+  const rank = state.table[0].attack.rank;
+  if (card.rank !== rank) return false;
+  // У нового защищающегося должно хватать карт, чтобы отбить все + переведённую
+  const newDefLen = state.hands[state.attacker].length;
+  if (newDefLen < state.table.length + 1) return false;
+  if (state.table.length >= getMaxAttackCards()) return false;
+  return true;
+}
+
 function isCardPlayable(card, me) {
   if (!state || state.winner !== null) return false;
   const defender = 1 - state.attacker;
+  const maxAtk = getMaxAttackCards();
+
   if (me === state.attacker) {
-    if (state.table.length >= 6) return false;
-    if (state.hands[defender].length === 0) return false;
+    if (state.table.length >= maxAtk) return false;
     const unbeat = state.table.filter(p => !p.defend).length;
     if (unbeat >= state.hands[defender].length) return false;
-    return state.table.length === 0 || tableRanks().has(card.rank);
+    if (state.table.length === 0) return true;
+    // В обычном дураке подкидывать нельзя
+    if (!state.rules.podkidnoy) return false;
+    return tableRanks().has(card.rank);
   } else {
+    if (canTransferCard(card)) return true;
     return state.table.some(p => !p.defend && canBeat(p.attack, card, state.trump));
   }
 }
 
+function isTableFullAndBeaten() {
+  if (!state || state.table.length === 0) return false;
+  const allBeaten = state.table.every(p => p.defend);
+  if (!allBeaten) return false;
+  const defender = 1 - state.attacker;
+  const maxAtk = getMaxAttackCards();
+  // Стол переполнен, если: все слоты заняты (5 в 1-м отбое, 6 далее),
+  // или у защитника кончились карты,
+  // или выключен режим "Подкидной"
+  return (
+    state.table.length >= maxAtk ||
+    state.hands[defender].length === 0 ||
+    !state.rules.podkidnoy
+  );
+}
+
 function handleMove(player, move) {
   if (!state || state.winner !== null) return;
+  clearTimeout(autoPassTimer);
   const defender = 1 - state.attacker;
   const hand = state.hands[player];
+  const maxAtk = getMaxAttackCards();
 
   if (move.action === 'PLAY') {
     const card = hand[move.cardIdx];
     if (!card) return;
 
     if (player === state.attacker) {
-      if (state.table.length >= 6) return;
-      if (state.hands[defender].length === 0) return;
+      if (state.table.length >= maxAtk) return;
       const unbeat = state.table.filter(p => !p.defend).length;
       if (unbeat >= state.hands[defender].length) return;
+      if (state.table.length > 0 && (!state.rules.podkidnoy || !tableRanks().has(card.rank))) return;
 
-      if (state.table.length === 0 || tableRanks().has(card.rank)) {
-        hand.splice(move.cardIdx, 1);
-        state.table.push({ attack: card, defend: null });
-        if (player !== (isHost ? 0 : 1)) animateOppPlay(card, state.table.length - 1, false);
+      hand.splice(move.cardIdx, 1);
+      state.table.push({ attack: card, defend: null });
+      const slotIdx = state.table.length - 1;
+      if (player !== (isHost ? 0 : 1)) {
+        animateOppPlay(card, slotIdx, false);
+      } else if (isHost && !vsAI) {
+        sendAnim({ kind: 'PLAY', card, slotIdx, isDefend: false });
       }
     }
     else if (player === defender) {
-      let targetIdx = typeof move.targetSlot === 'number' ? move.targetSlot : -1;
-      if (targetIdx === -1 || !state.table[targetIdx] || state.table[targetIdx].defend || !canBeat(state.table[targetIdx].attack, card, state.trump)) {
-        targetIdx = state.table.findIndex(p => !p.defend && canBeat(p.attack, card, state.trump));
-      }
-      if (targetIdx !== -1) {
+      // Перевод карты (если включён Переводной и бросили в пустой слот или нет подходящей цели для битья)
+      const wantTransfer = canTransferCard(card) && (
+        move.targetSlot === state.table.length ||
+        !state.table.some(p => !p.defend && canBeat(p.attack, card, state.trump))
+      );
+
+      if (wantTransfer) {
         hand.splice(move.cardIdx, 1);
-        state.table[targetIdx].defend = card;
-        if (player !== (isHost ? 0 : 1)) animateOppPlay(card, targetIdx, true);
+        state.table.push({ attack: card, defend: null });
+        const slotIdx = state.table.length - 1;
+        state.attacker = defender; // Роли меняются местами
+        if (player !== (isHost ? 0 : 1)) {
+          animateOppPlay(card, slotIdx, false);
+        } else if (isHost && !vsAI) {
+          sendAnim({ kind: 'PLAY', card, slotIdx, isDefend: false });
+        }
+      } else {
+        let targetIdx = typeof move.targetSlot === 'number' ? move.targetSlot : -1;
+        if (targetIdx === -1 || !state.table[targetIdx] || state.table[targetIdx].defend || !canBeat(state.table[targetIdx].attack, card, state.trump)) {
+          targetIdx = state.table.findIndex(p => !p.defend && canBeat(p.attack, card, state.trump));
+        }
+        if (targetIdx !== -1) {
+          hand.splice(move.cardIdx, 1);
+          state.table[targetIdx].defend = card;
+          // Фикс #2: не проигрываем анимацию полёта для локального игрока,
+          // чтобы карта не раздваивалась
+          if (player !== (isHost ? 0 : 1)) {
+            animateOppPlay(card, targetIdx, true);
+          } else if (isHost && !vsAI) {
+            sendAnim({ kind: 'PLAY', card, slotIdx: targetIdx, isDefend: true });
+          }
+        }
       }
     }
   }
   else if (move.action === 'PASS') {
     if (player === state.attacker && state.table.length > 0 && state.table.every(p => p.defend)) {
-      state.discard += state.table.length * 2;
+      const flyingCards = collectTableCards();
+      animateTableToDiscard(flyingCards);
+      sendAnim({ kind: 'DISCARD', cards: flyingCards });
+
+      state.discard += flyingCards.length;
       state.table = [];
+      state.roundCount++;
       const drawn = refillHands(state.attacker, defender);
       state.attacker = defender;
-      animateDealBatch(drawn);
+      setTimeout(() => animateDealBatch(drawn), 260);
     }
   }
   else if (move.action === 'TAKE') {
     if (player === defender && state.table.length > 0) {
-      state.table.forEach(p => {
-        state.hands[defender].push(p.attack);
-        if (p.defend) state.hands[defender].push(p.defend);
-      });
+      const flyingCards = collectTableCards();
+      const toMe = (defender === (isHost ? 0 : 1));
+      animateTableToHand(flyingCards, toMe);
+      sendAnim({ kind: 'TAKE', cards: flyingCards, player: defender });
+
+      flyingCards.forEach(c => state.hands[defender].push(c));
       sortHand(state.hands[defender], state.trump);
       state.table = [];
+      state.roundCount++;
       const drawn = refillHands(state.attacker, defender);
-      animateDealBatch(drawn);
+      setTimeout(() => animateDealBatch(drawn), 300);
     }
   }
 
   checkWinner();
   syncState();
+
+  // Автоматический сброс в Бито, если стол переполнен
+  if (state.winner === null && isTableFullAndBeaten()) {
+    autoPassTimer = setTimeout(() => {
+      if (state && state.winner === null && isTableFullAndBeaten()) {
+        handleMove(state.attacker, { action: 'PASS' });
+      }
+    }, 520);
+  }
+}
+
+function collectTableCards() {
+  const arr = [];
+  state.table.forEach(p => {
+    arr.push(p.attack);
+    if (p.defend) arr.push(p.defend);
+  });
+  return arr;
 }
 
 function refillHands(first, second) {
@@ -989,6 +1259,14 @@ function scheduleAI() {
 
   if (state.attacker === human && unbeatIdx !== -1) {
     aiTimer = setTimeout(() => {
+      // Перевод (если выгодно и не козырь при полной колоде)
+      if (state.rules.perevodnoy) {
+        const trIdx = hand.findIndex(c => canTransferCard(c) && (c.suit !== state.trump || state.deck.length === 0));
+        if (trIdx !== -1) {
+          handleMove(ai, { action: 'PLAY', cardIdx: trIdx, targetSlot: state.table.length });
+          return;
+        }
+      }
       const atkCard = state.table[unbeatIdx].attack;
       let bestIdx = -1, bestScore = Infinity;
       hand.forEach((c, idx) => {
@@ -999,9 +1277,10 @@ function scheduleAI() {
       });
       if (bestIdx !== -1) handleMove(ai, { action: 'PLAY', cardIdx: bestIdx, targetSlot: unbeatIdx });
       else handleMove(ai, { action: 'TAKE' });
-    }, 680);
+    }, 650);
   }
   else if (state.attacker === ai && unbeatIdx === -1) {
+    if (isTableFullAndBeaten()) return; // сработает авто-бито
     aiTimer = setTimeout(() => {
       if (state.table.length === 0) {
         let bestIdx = 0, bestScore = Infinity;
@@ -1011,6 +1290,10 @@ function scheduleAI() {
         });
         if (hand.length > 0) handleMove(ai, { action: 'PLAY', cardIdx: bestIdx });
       } else {
+        if (!state.rules.podkidnoy) {
+          handleMove(ai, { action: 'PASS' });
+          return;
+        }
         const ranks = tableRanks();
         let bestIdx = -1, bestScore = Infinity;
         hand.forEach((c, idx) => {
@@ -1020,28 +1303,25 @@ function scheduleAI() {
             if (sc < bestScore) { bestScore = sc; bestIdx = idx; }
           }
         });
-        if (bestIdx !== -1 && state.table.length < 6 && state.hands[human].length > 0) {
+        if (bestIdx !== -1 && state.table.length < getMaxAttackCards() && state.hands[human].length > 0) {
           handleMove(ai, { action: 'PLAY', cardIdx: bestIdx });
         } else {
           handleMove(ai, { action: 'PASS' });
         }
       }
-    }, 750);
+    }, 700);
   }
 }
 
-// ================= АНИМАЦИИ ПОЛЁТА КАРТ =================
+// ================= АНИМАЦИИ =================
 function handleRemoteAnimations(oldS, newS) {
   if (!oldS || !newS) return;
   const me = isHost ? 0 : 1;
   const opp = 1 - me;
-  // Добор карт
-  const drawnMe = Math.max(0, newS.hands[me].length - oldS.hands[me].length);
-  const drawnOpp = Math.max(0, newS.hands[opp].length - oldS.hands[opp].length);
   if (oldS.deck.length > newS.deck.length) {
     const arr = [0, 0];
-    arr[me] = drawnMe;
-    arr[opp] = drawnOpp;
+    arr[me] = Math.max(0, newS.hands[me].length - oldS.hands[me].length);
+    arr[opp] = Math.max(0, newS.hands[opp].length - oldS.hands[opp].length);
     animateDealBatch(arr);
   }
 }
@@ -1054,17 +1334,13 @@ function animateDealBatch(drawnPerPlayer) {
   const deckRect = deckEl.getBoundingClientRect();
 
   let delay = 0;
-  const targets = [
+  [
     { count: drawnPerPlayer[me] || 0, isMe: true },
     { count: drawnPerPlayer[opp] || 0, isMe: false }
-  ];
-
-  targets.forEach(t => {
+  ].forEach(t => {
     for (let i = 0; i < t.count; i++) {
-      setTimeout(() => {
-        spawnFlyingBack(deckRect, t.isMe);
-      }, delay);
-      delay += 110;
+      setTimeout(() => spawnFlyingBack(deckRect, t.isMe), delay);
+      delay += 95;
     }
   });
 }
@@ -1083,17 +1359,75 @@ function spawnFlyingBack(fromRect, toMe) {
   requestAnimationFrame(() => {
     fly.style.left = (toRect.left + toRect.width / 2 - 22) + 'px';
     fly.style.top = (toRect.top + toRect.height / 2 - 32) + 'px';
-    fly.style.transform = toMe ? 'scale(1.15) rotate(0deg)' : 'scale(0.95) rotate(180deg)';
+    fly.style.transform = toMe ? 'scale(1.1) rotate(0deg)' : 'scale(0.92) rotate(180deg)';
     fly.style.opacity = '0.2';
   });
 
-  setTimeout(() => fly.remove(), 450);
+  setTimeout(() => fly.remove(), 460);
+}
+
+// #1: Анимация забора карт со стола в руку
+function animateTableToHand(cards, toMe) {
+  const tableEl = document.getElementById('table-grid');
+  const targetEl = document.getElementById(toMe ? 'player-hand' : 'opponent-hand');
+  if (!tableEl || !targetEl || !cards.length) return;
+
+  const fromR = tableEl.getBoundingClientRect();
+  const toR = targetEl.getBoundingClientRect();
+
+  cards.forEach((card, i) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = toMe ? renderCardHTML(card) : '<div class="opp-card"></div>';
+    const el = wrap.firstElementChild;
+    el.classList.add('flying-card');
+    const offsetX = (i - (cards.length - 1) / 2) * 14;
+    el.style.left = (fromR.left + fromR.width / 2 - 32 + offsetX) + 'px';
+    el.style.top = (fromR.top + fromR.height / 2 - 46) + 'px';
+    el.style.transform = 'scale(1) rotate(0deg)';
+    document.body.appendChild(el);
+
+    setTimeout(() => {
+      el.style.left = (toR.left + toR.width / 2 - 32) + 'px';
+      el.style.top = (toR.top + toR.height / 2 - 32) + 'px';
+      el.style.transform = toMe ? 'scale(0.85) rotate(-6deg)' : 'scale(0.75) rotate(180deg)';
+      el.style.opacity = '0';
+    }, 30 + i * 45);
+
+    setTimeout(() => el.remove(), 520 + i * 45);
+  });
+}
+
+// Анимация ухода карт в Бито
+function animateTableToDiscard(cards) {
+  const tableEl = document.getElementById('table-grid');
+  const discardEl = document.getElementById('discard-area');
+  if (!tableEl || !discardEl || !cards.length) return;
+
+  const fromR = tableEl.getBoundingClientRect();
+  const toR = discardEl.getBoundingClientRect();
+
+  cards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'opp-card flying-card';
+    el.style.left = (fromR.left + fromR.width / 2 - 22 + (i % 3 - 1) * 14) + 'px';
+    el.style.top = (fromR.top + fromR.height / 2 - 32) + 'px';
+    document.body.appendChild(el);
+
+    setTimeout(() => {
+      el.style.left = (toR.left + 4) + 'px';
+      el.style.top = (toR.top + 10) + 'px';
+      el.style.transform = 'scale(0.7) rotate(25deg)';
+      el.style.opacity = '0';
+    }, 20 + i * 35);
+
+    setTimeout(() => el.remove(), 480 + i * 35);
+  });
 }
 
 function animateOppPlay(card, slotIdx, isDefend) {
   const oppEl = document.getElementById('opponent-hand');
   const slots = document.querySelectorAll('.table-slot');
-  const targetSlot = slots[slotIdx];
+  const targetSlot = slots[slotIdx] || document.getElementById('table-grid');
   if (!oppEl || !targetSlot) return;
 
   const fromR = oppEl.getBoundingClientRect();
@@ -1105,7 +1439,7 @@ function animateOppPlay(card, slotIdx, isDefend) {
   el.classList.add('flying-card');
   el.style.left = (fromR.left + fromR.width / 2 - 32) + 'px';
   el.style.top = (fromR.top + 10) + 'px';
-  el.style.transform = 'scale(0.75)';
+  el.style.transform = 'scale(0.78)';
   document.body.appendChild(el);
 
   requestAnimationFrame(() => {
@@ -1114,10 +1448,10 @@ function animateOppPlay(card, slotIdx, isDefend) {
     el.style.transform = isDefend ? 'scale(1) rotate(9deg)' : 'scale(1) rotate(0deg)';
   });
 
-  setTimeout(() => el.remove(), 420);
+  setTimeout(() => el.remove(), 450);
 }
 
-// ================= ОТРИСОВКА И ПЕРЕТАСКИВАНИЕ (DRAG & DROP) =================
+// ================= ОТРИСОВКА =================
 function renderCardHTML(card, extraClass = '') {
   const red = RED_SUITS.includes(card.suit) ? 'red' : '';
   return `<div class="card ${red} ${extraClass}">
@@ -1138,12 +1472,14 @@ function render() {
   const me = isHost ? 0 : 1;
   const opp = 1 - me;
 
-  // Верхняя инфо-панель
+  document.getElementById('hud-mode-badge').textContent =
+    `${getRulesLabel(state.rules)} • ${state.rules.deckSize}`;
+
   const oppLen = state.hands[opp].length;
   document.getElementById('opp-cards-label').textContent = `${oppLen} ${pluralCards(oppLen)}`;
   document.getElementById('discard-box').innerHTML = `Бито<br>${state.discard}`;
 
-  // Веер карт соперника
+  // Веер соперника
   const oppHandEl = document.getElementById('opponent-hand');
   oppHandEl.innerHTML = '';
   const oppSpread = Math.min(24, 180 / Math.max(1, oppLen));
@@ -1179,7 +1515,7 @@ function render() {
     emptyTrump.style.color = RED_SUITS.includes(state.trump) ? '#ff7675' : '#fff';
   }
 
-  // Стол с 6 рамочками-слотами
+  // #5: Отображаем только занятые слоты + ОДИН следующий свободный слот
   const gridEl = document.getElementById('table-grid');
   const curDefCount = state.table.filter(p => p.defend).length;
   const hasNewCard = state.table.length > prevTableLen || curDefCount > prevDefCount;
@@ -1187,12 +1523,17 @@ function render() {
   prevDefCount = curDefCount;
 
   gridEl.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
+  const maxAtk = getMaxAttackCards();
+  const canShowNextSlot = state.table.length < maxAtk &&
+    (state.table.length === 0 || state.rules.podkidnoy || state.rules.perevodnoy);
+  const totalVisibleSlots = Math.min(maxAtk, state.table.length + (canShowNextSlot ? 1 : 0));
+
+  for (let i = 0; i < totalVisibleSlots; i++) {
     const slot = document.createElement('div');
-    slot.className = 'table-slot';
+    const pair = state.table[i];
+    slot.className = 'table-slot ' + (pair ? 'has-card' : 'next-slot');
     slot.dataset.slotIndex = i;
 
-    const pair = state.table[i];
     if (pair) {
       const isLastAtk = hasNewCard && i === state.table.length - 1 && !pair.defend;
       const isLastDef = hasNewCard && pair.defend && i === state.table.length - 1;
@@ -1204,7 +1545,7 @@ function render() {
     gridEl.appendChild(slot);
   }
 
-  // Веер карт игрока снизу + Drag & Drop
+  // Веер игрока
   const myHandEl = document.getElementById('player-hand');
   myHandEl.innerHTML = '';
   const myCards = state.hands[me];
@@ -1234,24 +1575,31 @@ function render() {
     myHandEl.appendChild(wrap);
   });
 
-  // Статус и кнопка действия
+  // Статус и кнопка
   const statusEl = document.getElementById('status-pill');
   const btn = document.getElementById('btn-main-action');
   const iAttack = state.attacker === me;
   const allBeaten = state.table.length > 0 && state.table.every(p => p.defend);
 
   if (iAttack) {
-    statusEl.textContent = state.table.length === 0 ? 'Ваш ход — тяните карту на стол' : 'Подкиньте или нажмите «Бито»';
-    if (allBeaten) {
-      btn.textContent = 'Бито';
-      btn.className = '';
-      btn.classList.remove('hidden');
-      btn.onclick = () => sendMove({ action: 'PASS' });
-    } else {
+    if (isTableFullAndBeaten()) {
+      statusEl.textContent = 'Бито!';
       btn.classList.add('hidden');
+    } else {
+      statusEl.textContent = state.table.length === 0 ? 'Ваш ход — тяните карту' : 'Подкиньте или «Бито»';
+      if (allBeaten) {
+        btn.textContent = 'Бито';
+        btn.className = '';
+        btn.classList.remove('hidden');
+        btn.onclick = () => sendMove({ action: 'PASS' });
+      } else {
+        btn.classList.add('hidden');
+      }
     }
   } else {
-    statusEl.textContent = state.table.length === 0 ? (vsAI ? 'Ход ИИ...' : 'Соперник ходит...') : 'Отбейтесь или нажмите «Беру»';
+    statusEl.textContent = state.table.length === 0
+      ? (vsAI ? 'Ход ИИ...' : 'Соперник ходит...')
+      : (state.rules.perevodnoy && !state.table.some(p => p.defend) ? 'Отбейтесь, переведите или «Беру»' : 'Отбейтесь или нажмите «Беру»');
     if (state.table.length > 0 && !allBeaten) {
       btn.textContent = 'Беру';
       btn.className = 'take-style';
@@ -1262,7 +1610,7 @@ function render() {
     }
   }
 
-  // Модалка финала
+  // Финал
   const modal = document.getElementById('modal-end');
   if (state.winner !== null) {
     modal.classList.remove('hidden');
@@ -1289,7 +1637,7 @@ function render() {
 }
 
 function attachCardDrag(el, card, cardIdx, me, orig) {
-  let startX = 0, startY = 0, curX = 0, curY = 0;
+  let startX = 0, startY = 0;
   let isDragging = false;
   let moved = false;
 
@@ -1298,7 +1646,6 @@ function attachCardDrag(el, card, cardIdx, me, orig) {
     const pt = e.touches ? e.touches[0] : e;
     startX = pt.clientX;
     startY = pt.clientY;
-    curX = orig.baseLeft;
     isDragging = true;
     moved = false;
     el.classList.add('dragging');
@@ -1312,12 +1659,11 @@ function attachCardDrag(el, card, cardIdx, me, orig) {
     const dx = pt.clientX - startX;
     const dy = pt.clientY - startY;
     if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-
     el.style.left = (orig.baseLeft + dx) + 'px';
     el.style.bottom = (orig.baseBottom - dy) + 'px';
   };
 
-  const onUp = (e) => {
+  const onUp = () => {
     if (!isDragging) return;
     isDragging = false;
     el.classList.remove('dragging');
@@ -1327,7 +1673,6 @@ function attachCardDrag(el, card, cardIdx, me, orig) {
     const cardCenterX = rect.left + rect.width / 2;
     const cardCenterY = rect.top + rect.height / 2;
 
-    // Если карта просто нажата (тап) или перетащена в зону стола
     const arenaRect = document.getElementById('table-grid').getBoundingClientRect();
     const droppedOnTable = (
       cardCenterY < arenaRect.bottom + 35 &&
@@ -1337,10 +1682,8 @@ function attachCardDrag(el, card, cardIdx, me, orig) {
     );
 
     if (!moved || droppedOnTable) {
-      // Проверяем, на какой именно слот (рамочку) бросили карту
       let targetSlot = -1;
-      const slots = document.querySelectorAll('.table-slot');
-      slots.forEach((s, i) => {
+      document.querySelectorAll('.table-slot').forEach((s, i) => {
         const sr = s.getBoundingClientRect();
         if (cardCenterX >= sr.left - 10 && cardCenterX <= sr.right + 10 &&
             cardCenterY >= sr.top - 10 && cardCenterY <= sr.bottom + 10) {
@@ -1354,7 +1697,6 @@ function attachCardDrag(el, card, cardIdx, me, orig) {
       }
     }
 
-    // Возврат карты в веер, если ход невозможен или карту не дотянули
     el.style.left = orig.baseLeft + 'px';
     el.style.bottom = orig.baseBottom + 'px';
     el.style.transform = `rotate(${orig.baseAngle}deg)`;
@@ -1375,16 +1717,16 @@ function highlightValidSlots(card, me, active) {
   const defender = 1 - state.attacker;
 
   slots.forEach((slot, i) => {
-    slot.classList.remove('highlight-target', 'highlight-invalid');
+    slot.classList.remove('highlight-target');
     if (!active || !isCardPlayable(card, me)) return;
 
     if (me === state.attacker) {
-      // Подсвечиваем первую свободную рамочку для атаки/подкидывания
       if (i === state.table.length) slot.classList.add('highlight-target');
     } else if (me === defender) {
-      // Подсвечиваем рамочки с картами, которые можно побить этой картой
       const pair = state.table[i];
       if (pair && !pair.defend && canBeat(pair.attack, card, state.trump)) {
+        slot.classList.add('highlight-target');
+      } else if (!pair && i === state.table.length && canTransferCard(card)) {
         slot.classList.add('highlight-target');
       }
     }
