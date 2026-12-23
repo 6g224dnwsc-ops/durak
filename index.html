@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Дурак P2P (Без сервера)</title>
+<title>Дурак P2P и против ИИ</title>
 <style>
   :root {
     --bg: #1b4d3e;
@@ -39,6 +39,7 @@
   }
   button:active { transform: scale(0.96); }
   button.secondary { background: #34495e; color: #fff; }
+  button.ai-btn { background: #2ecc71; color: #0b2e1a; width: 100%; max-width: 300px; margin-bottom: 10px; }
   button:disabled { opacity: 0.4; pointer-events: none; }
   textarea {
     width: 100%; height: 75px; border-radius: 8px; border: 1px solid #4a7c6d;
@@ -46,6 +47,10 @@
     resize: none; margin: 8px 0; font-family: monospace;
   }
   .hidden { display: none !important; }
+  .divider {
+    margin: 14px 0; border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 12px; font-size: 12px; color: #95b8ad;
+  }
 
   /* Игровой стол */
   header {
@@ -53,6 +58,10 @@
     padding: 8px 14px; background: rgba(0,0,0,0.25); font-size: 14px;
   }
   .badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; }
+  .menu-btn {
+    background: rgba(255,255,255,0.15); color: #fff; padding: 4px 10px;
+    font-size: 12px; margin: 0; border-radius: 8px;
+  }
 
   #opponent-area {
     height: 95px; display: flex; justify-content: center; align-items: center;
@@ -103,7 +112,6 @@
   .card .top { font-size: 15px; line-height: 1; text-align: left; }
   .card .mid { font-size: 28px; text-align: center; line-height: 1; }
   .card .bot { font-size: 15px; line-height: 1; text-align: right; transform: rotate(180deg); }
-  .card.selected { transform: translateY(-14px); outline: 3px solid var(--accent); }
 
   /* Нижняя панель */
   #status-bar {
@@ -111,7 +119,7 @@
     background: rgba(0,0,0,0.2); color: #ffeaa7;
   }
   #controls {
-    display: flex; justify-content: center; gap: 10px; padding: 6px;
+    display: flex; justify-content: center; gap: 10px; padding: 6px; min-height: 52px;
   }
   #player-hand {
     height: 125px; display: flex; justify-content: center; align-items: flex-end;
@@ -128,13 +136,15 @@
 </head>
 <body>
 
-<!-- Лобби P2P подключения -->
+<!-- Лобби выбора режима -->
 <div id="lobby">
   <div class="box">
-    <h1>🃏 Подкидной Дурак P2P</h1>
-    <p class="hint">Работает напрямую между двумя устройствами без интернета и серверов (через WebRTC). Передайте код подключения через Bluetooth, AirDrop или любой чат.</p>
+    <h1>🃏 Подкидной Дурак</h1>
+    <p class="hint">Сыграйте тренировочную партию против умного бота или подключитесь вдвоём напрямую без серверов.</p>
 
     <div id="step-role">
+      <button class="ai-btn" onclick="startVsAI()">🤖 Играть против ИИ (1 игрок)</button>
+      <div class="divider">ИЛИ ИГРА НА ДВОИХ (P2P)</div>
       <button onclick="initHost()">1. Создать комнату (Игрок 1)</button>
       <button class="secondary" onclick="initGuest()">2. Войти в комнату (Игрок 2)</button>
     </div>
@@ -147,6 +157,7 @@
       <p class="hint" style="margin-top:12px;">Вставьте ответный код от Игрока 2:</p>
       <textarea id="host-answer-in" placeholder="Вставьте код ответа сюда..."></textarea>
       <button onclick="finishHost()">🚀 Начать игру</button>
+      <br><button class="secondary" onclick="backToMenu()">← Назад</button>
     </div>
 
     <!-- Панель Гостя -->
@@ -160,13 +171,15 @@
         <button onclick="copyText('guest-answer')">📋 Копировать ответ</button>
         <p class="hint">Ожидание запуска от Игрока 1...</p>
       </div>
+      <br><button class="secondary" onclick="backToMenu()">← Назад</button>
     </div>
   </div>
 </div>
 
 <!-- Игровой экран -->
 <header>
-  <div>Соперник: <span id="opp-count" class="badge">6</span></div>
+  <div><span id="opp-label">Соперник</span>: <span id="opp-count" class="badge">6</span></div>
+  <button class="menu-btn" onclick="backToMenu()">В меню</button>
   <div>Бито: <span id="discard-count" class="badge">0</span></div>
 </header>
 
@@ -185,13 +198,14 @@
 
 <div id="status-bar">Ожидание подключения...</div>
 <div id="controls">
-  <button id="btn-action" class="hidden" onclick="onActionBtn()">Бито</button>
+  <button id="btn-action" class="hidden">Бито</button>
 </div>
 <div id="player-hand"></div>
 
 <div id="modal-end" class="hidden">
   <h1 id="end-title" style="font-size:32px;">Победа!</h1>
   <button id="btn-restart" class="hidden" onclick="hostStartGame()">Сыграть ещё раз</button>
+  <button class="secondary" onclick="backToMenu()">В главное меню</button>
 </div>
 
 <script>
@@ -199,10 +213,36 @@ const SUITS = ['♠', '♣', '♥', '♦'];
 const RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const RED_SUITS = ['♥', '♦'];
 
-let pc, dc;
+let pc = null, dc = null;
 let isHost = false;
+let vsAI = false;
+let aiTimer = null;
 let state = null;
 
+function backToMenu() {
+  clearTimeout(aiTimer);
+  if (dc) { try { dc.close(); } catch(e){} dc = null; }
+  if (pc) { try { pc.close(); } catch(e){} pc = null; }
+  vsAI = false;
+  state = null;
+  document.getElementById('modal-end').classList.add('hidden');
+  document.getElementById('host-panel').classList.add('hidden');
+  document.getElementById('guest-panel').classList.add('hidden');
+  document.getElementById('guest-answer-box').classList.add('hidden');
+  document.getElementById('step-role').classList.remove('hidden');
+  document.getElementById('lobby').classList.remove('hidden');
+}
+
+// --- Режим игры с ИИ ---
+function startVsAI() {
+  isHost = true;
+  vsAI = true;
+  document.getElementById('opp-label').textContent = '🤖 Бот';
+  document.getElementById('lobby').classList.add('hidden');
+  hostStartGame();
+}
+
+// --- WebRTC P2P ---
 function createPC() {
   pc = new RTCPeerConnection({ iceServers: [] });
   pc.onicecandidate = e => {
@@ -218,6 +258,7 @@ function createPC() {
 function setupDC(channel) {
   dc = channel;
   dc.onopen = () => {
+    document.getElementById('opp-label').textContent = 'Соперник';
     document.getElementById('lobby').classList.add('hidden');
     if (isHost) hostStartGame();
   };
@@ -234,6 +275,7 @@ function setupDC(channel) {
 
 async function initHost() {
   isHost = true;
+  vsAI = false;
   document.getElementById('step-role').classList.add('hidden');
   document.getElementById('host-panel').classList.remove('hidden');
   createPC();
@@ -252,6 +294,7 @@ async function finishHost() {
 
 function initGuest() {
   isHost = false;
+  vsAI = false;
   document.getElementById('step-role').classList.add('hidden');
   document.getElementById('guest-panel').classList.remove('hidden');
   createPC();
@@ -275,6 +318,7 @@ function copyText(id) {
   navigator.clipboard?.writeText(el.value);
 }
 
+// --- Игровая логика ---
 function buildDeck() {
   const deck = [];
   for (let s of SUITS) {
@@ -290,6 +334,7 @@ function buildDeck() {
 }
 
 function hostStartGame() {
+  clearTimeout(aiTimer);
   const deck = buildDeck();
   const trumpCard = deck[0];
   const hands = [[], []];
@@ -322,14 +367,17 @@ function hostStartGame() {
 
 function syncState() {
   render();
-  if (dc && dc.readyState === 'open') {
+  if (!vsAI && dc && dc.readyState === 'open') {
     dc.send(JSON.stringify({ type: 'STATE', state }));
+  }
+  if (vsAI && state.winner === null) {
+    scheduleAI();
   }
 }
 
 function sendMove(move) {
   if (isHost) handleMove(0, move);
-  else dc.send(JSON.stringify({ type: 'MOVE', move }));
+  else if (dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'MOVE', move }));
 }
 
 function canBeat(atk, def, trump) {
@@ -347,7 +395,7 @@ function tableRanks() {
 }
 
 function handleMove(player, move) {
-  if (state.winner !== null) return;
+  if (!state || state.winner !== null) return;
   const defender = 1 - state.attacker;
   const hand = state.hands[player];
 
@@ -397,6 +445,69 @@ function handleMove(player, move) {
   syncState();
 }
 
+// --- Логика Бота (ИИ = игрок 1) ---
+function cardScore(c, trump) {
+  return (c.suit === trump ? 100 : 0) + c.val;
+}
+
+function scheduleAI() {
+  clearTimeout(aiTimer);
+  const ai = 1;
+  const human = 0;
+  const hand = state.hands[ai];
+  const unbeatIdx = state.table.findIndex(p => !p.defend);
+
+  // 1. Бот защищается и есть неотбитая карта
+  if (state.attacker === human && unbeatIdx !== -1) {
+    aiTimer = setTimeout(() => {
+      const atkCard = state.table[unbeatIdx].attack;
+      let bestIdx = -1;
+      let bestScore = Infinity;
+      hand.forEach((c, idx) => {
+        if (canBeat(atkCard, c, state.trump)) {
+          const sc = cardScore(c, state.trump);
+          if (sc < bestScore) { bestScore = sc; bestIdx = idx; }
+        }
+      });
+      if (bestIdx !== -1) handleMove(ai, { action: 'PLAY', cardIdx: bestIdx });
+      else handleMove(ai, { action: 'TAKE' });
+    }, 750);
+  }
+  // 2. Бот атакует или подкидывает (когда стол пуст или всё уже отбито)
+  else if (state.attacker === ai && unbeatIdx === -1) {
+    aiTimer = setTimeout(() => {
+      if (state.table.length === 0) {
+        // Первая карта: ходим самой слабой (желательно не козырем)
+        let bestIdx = 0;
+        let bestScore = Infinity;
+        hand.forEach((c, idx) => {
+          const sc = cardScore(c, state.trump);
+          if (sc < bestScore) { bestScore = sc; bestIdx = idx; }
+        });
+        if (hand.length > 0) handleMove(ai, { action: 'PLAY', cardIdx: bestIdx });
+      } else {
+        // Подкидывание: ищем самую слабую подходящую карту (не тратим старшие козыри зря)
+        const ranks = tableRanks();
+        let bestIdx = -1;
+        let bestScore = Infinity;
+        hand.forEach((c, idx) => {
+          if (ranks.has(c.rank)) {
+            const sc = cardScore(c, state.trump);
+            // Козыри выше валета не подкидываем, пока в колоде есть карты
+            if (c.suit === state.trump && c.val > 5 && state.deck.length > 0) return;
+            if (sc < bestScore) { bestScore = sc; bestIdx = idx; }
+          }
+        });
+        if (bestIdx !== -1 && state.table.length < 6 && state.hands[human].length > 0) {
+          handleMove(ai, { action: 'PLAY', cardIdx: bestIdx });
+        } else {
+          handleMove(ai, { action: 'PASS' });
+        }
+      }
+    }, 800);
+  }
+}
+
 function refillHands(first, second) {
   [first, second].forEach(p => {
     while (state.hands[p].length < 6 && state.deck.length > 0) {
@@ -414,6 +525,7 @@ function checkWinner() {
   else if (h1) state.winner = 1;
 }
 
+// --- Отрисовка ---
 function renderCardHTML(card, extraClass = '') {
   const red = RED_SUITS.includes(card.suit) ? 'red' : '';
   return `<div class="card ${red} ${extraClass}">
@@ -453,6 +565,7 @@ function render() {
     ${pair.defend ? renderCardHTML(pair.defend, 'defend-card') : ''}
   </div>`).join('');
 
+  // Сортируем руку игрока для удобства (некозыри по возрастанию, затем козыри)
   const myHandEl = document.getElementById('player-hand');
   myHandEl.innerHTML = '';
   state.hands[me].forEach((card, idx) => {
@@ -478,7 +591,7 @@ function render() {
       btn.classList.add('hidden');
     }
   } else {
-    statusEl.textContent = state.table.length === 0 ? 'Ход соперника...' : 'Отбивайтесь или нажмите «Беру»';
+    statusEl.textContent = state.table.length === 0 ? (vsAI ? 'Бот думает...' : 'Ход соперника...') : 'Отбивайтесь или нажмите «Беру»';
     if (state.table.length > 0 && !allBeaten) {
       btn.textContent = 'Беру';
       btn.classList.remove('hidden');
