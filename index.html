@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Дурак P2P (Без сервера)</title>
+<style>
+  :root {
+    --bg: #1b4d3e;
+    --table: #236350;
+    --card-w: 68px;
+    --card-h: 98px;
+    --accent: #f39c12;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: #fff;
+    height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* Экран подключения */
+  #lobby {
+    position: fixed; inset: 0; background: #143a2f; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; overflow-y: auto;
+  }
+  .box {
+    background: rgba(0,0,0,0.35); border-radius: 16px; padding: 20px;
+    width: 100%; max-width: 440px; text-align: center;
+  }
+  h1 { margin: 0 0 10px; font-size: 24px; color: var(--accent); }
+  p.hint { font-size: 13px; color: #cde2db; line-height: 1.4; margin-bottom: 15px; }
+  button {
+    background: var(--accent); color: #111; border: none; border-radius: 10px;
+    padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer;
+    margin: 5px; transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  button.secondary { background: #34495e; color: #fff; }
+  button:disabled { opacity: 0.4; pointer-events: none; }
+  textarea {
+    width: 100%; height: 75px; border-radius: 8px; border: 1px solid #4a7c6d;
+    background: #0d261f; color: #a3e4d7; padding: 8px; font-size: 11px;
+    resize: none; margin: 8px 0; font-family: monospace;
+  }
+  .hidden { display: none !important; }
+
+  /* Игровой стол */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; background: rgba(0,0,0,0.25); font-size: 14px;
+  }
+  .badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; }
+
+  #opponent-area {
+    height: 95px; display: flex; justify-content: center; align-items: center;
+    padding-top: 8px; position: relative;
+  }
+  .card-back {
+    width: 52px; height: 76px; border-radius: 7px;
+    background: repeating-linear-gradient(45deg, #b03a2e, #b03a2e 6px, #922b21 6px, #922b21 12px);
+    border: 2px solid #fff; margin: 0 -14px; box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  }
+
+  #center-area {
+    flex: 1; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; position: relative;
+  }
+  #deck-zone {
+    display: flex; flex-direction: column; align-items: center; min-width: 85px;
+  }
+  .trump-wrap { position: relative; width: 64px; height: 84px; }
+  .trump-card { position: absolute; left: 12px; top: 0; transform: rotate(90deg); }
+  .deck-pile {
+    position: absolute; left: 0; top: 4px; width: 54px; height: 78px;
+    background: #922b21; border: 2px solid #fff; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 18px; box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  }
+  #trump-suit-icon { font-size: 28px; margin-top: 8px; }
+
+  #table-cards {
+    flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 12px; padding: 10px; min-height: 150px;
+  }
+  .pair { position: relative; width: var(--card-w); height: calc(var(--card-h) + 18px); }
+  .pair .defend-card {
+    position: absolute; top: 18px; left: 10px; transform: rotate(8deg);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+
+  /* Карты */
+  .card {
+    width: var(--card-w); height: var(--card-h); background: #fff; color: #111;
+    border-radius: 8px; border: 1px solid #ccc; position: relative;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 5px; font-weight: 800; box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    transition: transform 0.15s; cursor: pointer;
+  }
+  .card.red { color: #d63031; }
+  .card .top { font-size: 15px; line-height: 1; text-align: left; }
+  .card .mid { font-size: 28px; text-align: center; line-height: 1; }
+  .card .bot { font-size: 15px; line-height: 1; text-align: right; transform: rotate(180deg); }
+  .card.selected { transform: translateY(-14px); outline: 3px solid var(--accent); }
+
+  /* Нижняя панель */
+  #status-bar {
+    text-align: center; padding: 6px; font-weight: 600; font-size: 15px;
+    background: rgba(0,0,0,0.2); color: #ffeaa7;
+  }
+  #controls {
+    display: flex; justify-content: center; gap: 10px; padding: 6px;
+  }
+  #player-hand {
+    height: 125px; display: flex; justify-content: center; align-items: flex-end;
+    padding: 8px 10px 14px; overflow-x: auto;
+  }
+  #player-hand .card { margin: 0 -8px; flex-shrink: 0; }
+  #player-hand .card:hover { transform: translateY(-10px); z-index: 10; }
+
+  #modal-end {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- Лобби P2P подключения -->
+<div id="lobby">
+  <div class="box">
+    <h1>🃏 Подкидной Дурак P2P</h1>
+    <p class="hint">Работает напрямую между двумя устройствами без интернета и серверов (через WebRTC). Передайте код подключения через Bluetooth, AirDrop или любой чат.</p>
+
+    <div id="step-role">
+      <button onclick="initHost()">1. Создать комнату (Игрок 1)</button>
+      <button class="secondary" onclick="initGuest()">2. Войти в комнату (Игрок 2)</button>
+    </div>
+
+    <!-- Панель Хоста -->
+    <div id="host-panel" class="hidden">
+      <p class="hint">Скопируйте этот код и отправьте Игроку 2:</p>
+      <textarea id="host-offer" readonly onclick="this.select()"></textarea>
+      <button onclick="copyText('host-offer')">📋 Копировать код</button>
+      <p class="hint" style="margin-top:12px;">Вставьте ответный код от Игрока 2:</p>
+      <textarea id="host-answer-in" placeholder="Вставьте код ответа сюда..."></textarea>
+      <button onclick="finishHost()">🚀 Начать игру</button>
+    </div>
+
+    <!-- Панель Гостя -->
+    <div id="guest-panel" class="hidden">
+      <p class="hint">Вставьте код от Игрока 1:</p>
+      <textarea id="guest-offer-in" placeholder="Вставьте код приглашения сюда..."></textarea>
+      <button onclick="createGuestAnswer()">Сгенерировать ответ</button>
+      <div id="guest-answer-box" class="hidden">
+        <p class="hint">Скопируйте этот ответ и отправьте Игроку 1:</p>
+        <textarea id="guest-answer" readonly onclick="this.select()"></textarea>
+        <button onclick="copyText('guest-answer')">📋 Копировать ответ</button>
+        <p class="hint">Ожидание запуска от Игрока 1...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Игровой экран -->
+<header>
+  <div>Соперник: <span id="opp-count" class="badge">6</span></div>
+  <div>Бито: <span id="discard-count" class="badge">0</span></div>
+</header>
+
+<div id="opponent-area"></div>
+
+<div id="center-area">
+  <div id="deck-zone">
+    <div class="trump-wrap" id="deck-visual">
+      <div id="trump-card-slot"></div>
+      <div class="deck-pile" id="deck-count">24</div>
+    </div>
+    <div id="trump-suit-icon">♠</div>
+  </div>
+  <div id="table-cards"></div>
+</div>
+
+<div id="status-bar">Ожидание подключения...</div>
+<div id="controls">
+  <button id="btn-action" class="hidden" onclick="onActionBtn()">Бито</button>
+</div>
+<div id="player-hand"></div>
+
+<div id="modal-end" class="hidden">
+  <h1 id="end-title" style="font-size:32px;">Победа!</h1>
+  <button id="btn-restart" class="hidden" onclick="hostStartGame()">Сыграть ещё раз</button>
+</div>
+
+<script>
+const SUITS = ['♠', '♣', '♥', '♦'];
+const RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const RED_SUITS = ['♥', '♦'];
+
+let pc, dc;
+let isHost = false;
+let state = null;
+
+function createPC() {
+  pc = new RTCPeerConnection({ iceServers: [] });
+  pc.onicecandidate = e => {
+    if (!e.candidate) {
+      const sdp = JSON.stringify(pc.localDescription);
+      const encoded = btoa(unescape(encodeURIComponent(sdp)));
+      if (isHost) document.getElementById('host-offer').value = encoded;
+      else document.getElementById('guest-answer').value = encoded;
+    }
+  };
+}
+
+function setupDC(channel) {
+  dc = channel;
+  dc.onopen = () => {
+    document.getElementById('lobby').classList.add('hidden');
+    if (isHost) hostStartGame();
+  };
+  dc.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'STATE') {
+      state = msg.state;
+      render();
+    } else if (msg.type === 'MOVE' && isHost) {
+      handleMove(1, msg.move);
+    }
+  };
+}
+
+async function initHost() {
+  isHost = true;
+  document.getElementById('step-role').classList.add('hidden');
+  document.getElementById('host-panel').classList.remove('hidden');
+  createPC();
+  setupDC(pc.createDataChannel('durak'));
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+}
+
+async function finishHost() {
+  try {
+    const raw = document.getElementById('host-answer-in').value.trim();
+    const desc = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    await pc.setRemoteDescription(desc);
+  } catch (e) { alert('Неверный код ответа!'); }
+}
+
+function initGuest() {
+  isHost = false;
+  document.getElementById('step-role').classList.add('hidden');
+  document.getElementById('guest-panel').classList.remove('hidden');
+  createPC();
+  pc.ondatachannel = e => setupDC(e.channel);
+}
+
+async function createGuestAnswer() {
+  try {
+    const raw = document.getElementById('guest-offer-in').value.trim();
+    const desc = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    await pc.setRemoteDescription(desc);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    document.getElementById('guest-answer-box').classList.remove('hidden');
+  } catch (e) { alert('Неверный код приглашения!'); }
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  el.select();
+  navigator.clipboard?.writeText(el.value);
+}
+
+function buildDeck() {
+  const deck = [];
+  for (let s of SUITS) {
+    for (let i = 0; i < RANKS.length; i++) {
+      deck.push({ suit: s, rank: RANKS[i], val: i });
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function hostStartGame() {
+  const deck = buildDeck();
+  const trumpCard = deck[0];
+  const hands = [[], []];
+  for (let i = 0; i < 6; i++) {
+    hands[0].push(deck.pop());
+    hands[1].push(deck.pop());
+  }
+  let attacker = 0;
+  let minTrump = 99;
+  [0, 1].forEach(p => {
+    hands[p].forEach(c => {
+      if (c.suit === trumpCard.suit && c.val < minTrump) {
+        minTrump = c.val; attacker = p;
+      }
+    });
+  });
+
+  state = {
+    deck,
+    trump: trumpCard.suit,
+    trumpCard,
+    hands,
+    table: [],
+    attacker,
+    discard: 0,
+    winner: null
+  };
+  syncState();
+}
+
+function syncState() {
+  render();
+  if (dc && dc.readyState === 'open') {
+    dc.send(JSON.stringify({ type: 'STATE', state }));
+  }
+}
+
+function sendMove(move) {
+  if (isHost) handleMove(0, move);
+  else dc.send(JSON.stringify({ type: 'MOVE', move }));
+}
+
+function canBeat(atk, def, trump) {
+  if (atk.suit === def.suit) return def.val > atk.val;
+  return def.suit === trump;
+}
+
+function tableRanks() {
+  const set = new Set();
+  state.table.forEach(p => {
+    set.add(p.attack.rank);
+    if (p.defend) set.add(p.defend.rank);
+  });
+  return set;
+}
+
+function handleMove(player, move) {
+  if (state.winner !== null) return;
+  const defender = 1 - state.attacker;
+  const hand = state.hands[player];
+
+  if (move.action === 'PLAY') {
+    const card = hand[move.cardIdx];
+    if (!card) return;
+
+    if (player === state.attacker) {
+      if (state.table.length >= 6) return;
+      if (state.hands[defender].length === 0) return;
+      const unbeat = state.table.filter(p => !p.defend).length;
+      if (unbeat >= state.hands[defender].length) return;
+
+      if (state.table.length === 0 || tableRanks().has(card.rank)) {
+        hand.splice(move.cardIdx, 1);
+        state.table.push({ attack: card, defend: null });
+      }
+    }
+    else if (player === defender) {
+      const targetIdx = state.table.findIndex(p => !p.defend && canBeat(p.attack, card, state.trump));
+      if (targetIdx !== -1) {
+        hand.splice(move.cardIdx, 1);
+        state.table[targetIdx].defend = card;
+      }
+    }
+  }
+  else if (move.action === 'PASS') {
+    if (player === state.attacker && state.table.length > 0 && state.table.every(p => p.defend)) {
+      state.discard += state.table.length * 2;
+      state.table = [];
+      refillHands(state.attacker, defender);
+      state.attacker = defender;
+    }
+  }
+  else if (move.action === 'TAKE') {
+    if (player === defender && state.table.length > 0) {
+      state.table.forEach(p => {
+        state.hands[defender].push(p.attack);
+        if (p.defend) state.hands[defender].push(p.defend);
+      });
+      state.table = [];
+      refillHands(state.attacker, defender);
+    }
+  }
+
+  checkWinner();
+  syncState();
+}
+
+function refillHands(first, second) {
+  [first, second].forEach(p => {
+    while (state.hands[p].length < 6 && state.deck.length > 0) {
+      state.hands[p].push(state.deck.pop());
+    }
+  });
+}
+
+function checkWinner() {
+  if (state.deck.length > 0) return;
+  const h0 = state.hands[0].length === 0;
+  const h1 = state.hands[1].length === 0;
+  if (h0 && h1) state.winner = 'DRAW';
+  else if (h0) state.winner = 0;
+  else if (h1) state.winner = 1;
+}
+
+function renderCardHTML(card, extraClass = '') {
+  const red = RED_SUITS.includes(card.suit) ? 'red' : '';
+  return `<div class="card ${red} ${extraClass}">
+    <div class="top">${card.rank}<br>${card.suit}</div>
+    <div class="mid">${card.suit}</div>
+    <div class="bot">${card.rank}<br>${card.suit}</div>
+  </div>`;
+}
+
+function render() {
+  if (!state) return;
+  const me = isHost ? 0 : 1;
+  const opp = 1 - me;
+
+  document.getElementById('opp-count').textContent = state.hands[opp].length;
+  document.getElementById('discard-count').textContent = state.discard;
+  const oppArea = document.getElementById('opponent-area');
+  oppArea.innerHTML = Array(state.hands[opp].length).fill('<div class="card-back"></div>').join('');
+
+  document.getElementById('trump-suit-icon').textContent = state.trump;
+  document.getElementById('trump-suit-icon').style.color = RED_SUITS.includes(state.trump) ? '#ff7675' : '#fff';
+
+  const deckCount = document.getElementById('deck-count');
+  const trumpSlot = document.getElementById('trump-card-slot');
+  if (state.deck.length > 0) {
+    deckCount.style.display = 'flex';
+    deckCount.textContent = state.deck.length;
+    trumpSlot.innerHTML = renderCardHTML(state.trumpCard, 'trump-card');
+  } else {
+    deckCount.style.display = 'none';
+    trumpSlot.innerHTML = '';
+  }
+
+  const tableEl = document.getElementById('table-cards');
+  tableEl.innerHTML = state.table.map(pair => `<div class="pair">
+    ${renderCardHTML(pair.attack)}
+    ${pair.defend ? renderCardHTML(pair.defend, 'defend-card') : ''}
+  </div>`).join('');
+
+  const myHandEl = document.getElementById('player-hand');
+  myHandEl.innerHTML = '';
+  state.hands[me].forEach((card, idx) => {
+    const div = document.createElement('div');
+    div.innerHTML = renderCardHTML(card);
+    const cardEl = div.firstElementChild;
+    cardEl.onclick = () => sendMove({ action: 'PLAY', cardIdx: idx });
+    myHandEl.appendChild(cardEl);
+  });
+
+  const statusEl = document.getElementById('status-bar');
+  const btn = document.getElementById('btn-action');
+  const iAttack = state.attacker === me;
+  const allBeaten = state.table.length > 0 && state.table.every(p => p.defend);
+
+  if (iAttack) {
+    statusEl.textContent = state.table.length === 0 ? 'Ваш ход: атакуйте!' : 'Подкидывайте или нажмите «Бито»';
+    if (allBeaten) {
+      btn.textContent = 'Бито';
+      btn.classList.remove('hidden');
+      btn.onclick = () => sendMove({ action: 'PASS' });
+    } else {
+      btn.classList.add('hidden');
+    }
+  } else {
+    statusEl.textContent = state.table.length === 0 ? 'Ход соперника...' : 'Отбивайтесь или нажмите «Беру»';
+    if (state.table.length > 0 && !allBeaten) {
+      btn.textContent = 'Беру';
+      btn.classList.remove('hidden');
+      btn.onclick = () => sendMove({ action: 'TAKE' });
+    } else {
+      btn.classList.add('hidden');
+    }
+  }
+
+  const modal = document.getElementById('modal-end');
+  if (state.winner !== null) {
+    modal.classList.remove('hidden');
+    const title = document.getElementById('end-title');
+    if (state.winner === 'DRAW') title.textContent = 'Ничья!';
+    else title.textContent = state.winner === me ? '🎉 Вы победили!' : '😔 Вы остались в дураках';
+    if (isHost) document.getElementById('btn-restart').classList.remove('hidden');
+  } else {
+    modal.classList.add('hidden');
+  }
+}
+</script>
+</body>
+</html>
